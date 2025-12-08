@@ -16,8 +16,6 @@ if [ "$hostname_initial" = "archiso" ] && [ "$awkRet" = "0" ]; then
 	isArchISO=true
 fi
 
-
-
 if [ "$(tty)" != "/dev/tty1" ]; then
 	# set stuff up
 	systemctl disable --now getty@tty1
@@ -280,7 +278,7 @@ EOF
 		# could resolved
 		rm /etc/resolv.conf
 		cat << EOF > /etc/resolv.conf
-search shack.techflash.wtf
+search shack.lan
 nameserver 172.16.5.254
 EOF
 	fi
@@ -466,7 +464,7 @@ EOF
 # shellcheck disable=SC2317
 desktopSetup() {
 	pacman -S --noconfirm --needed sudo base-devel \
-	pipewire pipewire-pulse pavucontrol xorg-server xorg-xinit
+	pipewire pipewire-pulse pavucontrol xorg-server xorg-xinit zsh
 	
 	echo "Adding user and sudo setup"
 	
@@ -511,13 +509,13 @@ serverSetup() {
 mainSetup() {
 	export TERM=linux
 	echo "Checking networking config..."
-	until cat /etc/NetworkManager/system-connections/* | grep '172\.16\.5\.254'; do
-		echo "No DNS set up.  Go fix it yourself"
-		sleep 2
-		nmtui
-		echo "Restarting NetworkManager"
-		systemctl restart NetworkManager
-	done
+	echo "fix networking config?"
+
+	echo "No DNS set up.  Go fix it yourself"
+	sleep 2
+	nmtui
+	echo "Restarting NetworkManager"
+	systemctl restart NetworkManager
 
 	echo -e "\n\e[0mInstalling..."
 	if [ "$(id -u)" != "0" ]; then
