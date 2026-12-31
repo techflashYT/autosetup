@@ -472,9 +472,9 @@ desktopSetup() {
 		groupadd -r sudo
 	fi
 	
-	sed -i 's/# %sudo	ALL=(ALL:ALL) ALL/%sudo	ALL=(ALL:ALL) NOPASSWD: ALL/g' /etc/sudoers
+	sed -i 's/.*%sudo.*ALL=(ALL:ALL).*/%sudo	ALL=(ALL:ALL) NOPASSWD: ALL/g' /etc/sudoers
 
-	if ! [ -d /home/techflash ] || [ "$(su - techflash -c groups 2>/dev/null | grep users | grep sudo | grep video | grep render)" == "" ]; then
+	if ! [ -d /home/techflash ] && [ "$(su - techflash -c groups 2>/dev/null | grep users | grep sudo | grep video | grep render)" == "" ]; then
 		useradd -m techflash -c Techflash -G users,sudo,video,render
 	fi
 	echo "Please enter the password for the new user"
@@ -485,11 +485,11 @@ desktopSetup() {
 	chsh -s /bin/zsh techflash
 	
 	if ! [ -d /home/techflash/src/dotfiles ]; then
-		su - techflash -c "git clone https://github.com/techflashYT/dotfiles src/dotfiles"
+		sudo -u techflash /bin/sh -c 'cd; git clone https://github.com/techflashYT/dotfiles src/dotfiles'
 	else
-		su - techflash -c "cd src/dotfiles; git pull"
+		sudo -u techflash /bin/sh -c 'cd ~/src/dotfiles; git pull'
 	fi
-	su - techflash -c "cd src/dotfiles; ./install.sh"
+	sudo -u techflash /bin/sh -c 'cd ~/src/dotfiles; ./install.sh'
 
 
 	echo "Adding autologin to getty config"
